@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan | zenviro.</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* --- CSS Variables (Shared) --- */
+        :root {
+            --cream: #F7F4ED;
+            --sand: #E8DCC8;
+            --sand-rgb: 232, 220, 200;
+            --clay: #C9A27E;
+            --earth: #8A6240;
+            --green: #56735D;
+            --green-rgb: 86, 115, 93;
+            --charcoal: #1A1A1A;
+            --red-alert: #D9534F;
+            --orange-alert: #E67E22;
+            
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- Global Reset & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-top: 100px; /* Space for fixed navbar */
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- Navbar (Same as Index) --- */
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 1150px;
+            background: rgba(247, 244, 237, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius-lg);
+            padding: 12px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        .logo { display: flex; align-items: center; gap: 12px; transition: var(--transition); }
+        .logo:hover { transform: scale(1.02); }
+        .logo-text { font-size: 26px; font-weight: 900; letter-spacing: -1.2px; color: var(--charcoal); text-transform: lowercase; }
+        .logo-text span.dot { color: var(--clay); }
+
+        .nav-links { display: flex; gap: 32px; font-weight: 600; font-size: 0.95rem; opacity: 0.8; }
+        .nav-links a:hover, .nav-links a.active { color: var(--green); opacity: 1; transition: var(--transition); }
+        .nav-links a.active { border-bottom: 2px solid var(--green); padding-bottom: 2px; }
+
+        .btn-login { background: var(--charcoal); color: white; padding: 12px 28px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer; transition: var(--transition); }
+        .btn-login:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(86, 115, 93, 0.3); }
+
+        /* --- Scan Page Layout --- */
+        .scan-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            margin-top: 40px;
+            margin-bottom: 80px;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* --- LEFT COLUMN: Scanner Interface --- */
+        .scanner-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scanner-header {
+            margin-bottom: 24px;
+        }
+
+        .scanner-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+        
+        .scanner-header p {
+            opacity: 0.6;
+            font-weight: 500;
+        }
+
+        /* Scan Mode Tabs */
+        .scan-modes {
+            display: flex;
+            background: var(--cream);
+            padding: 6px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+
+        .scan-mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            color: var(--charcoal);
+            opacity: 0.6;
+            cursor: pointer;
+            border-radius: 14px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .scan-mode-btn.active {
+            background: #fff;
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            color: var(--green);
+        }
+
+        /* The Camera/Viewfinder Box */
+        .viewfinder-container {
+            flex: 1;
+            background: var(--charcoal);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 350px;
+        }
+
+        /* Corner markers for scanner */
+        .viewfinder-corners {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 16px;
+        }
+        .viewfinder-corners::before, .viewfinder-corners::after {
+            content: ''; position: absolute; width: 40px; height: 40px; border-color: var(--green); border-style: solid;
+        }
+        .viewfinder-corners::before { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 16px; }
+        .viewfinder-corners::after { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 16px; }
+
+        .scan-laser {
+            position: absolute;
+            width: 90%;
+            height: 2px;
+            background: var(--green);
+            box-shadow: 0 0 15px 4px rgba(var(--green-rgb), 0.6);
+            top: 10%;
+            animation: scan-vertical 2s ease-in-out infinite alternate;
+            display: none; /* Hidden until activated */
+        }
+
+        @keyframes scan-vertical {
+            0% { top: 10%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 90%; opacity: 0; }
+        }
+
+        .manual-input-container {
+            display: none; /* Hidden by default */
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 32px;
+            background: var(--cream);
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--sand);
+        }
+
+        .manual-input-container input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--clay);
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 16px;
+        }
+        .manual-input-container input:focus { border-color: var(--green); }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 24px;
+            border-radius: 30px;
+            border: none;
+            background: var(--green);
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(var(--green-rgb), 0.3);
+        }
+
+        /* --- RIGHT COLUMN: Results Section --- */
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: rgba(247, 244, 237, 0.5);
+            border: 2px dashed var(--sand);
+            border-radius: var(--radius-lg);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            color: var(--charcoal);
+            opacity: 0.6;
+        }
+
+        .empty-state i { font-size: 64px; color: var(--clay); margin-bottom: 16px; }
+
+        /* Actual Result Content (Hidden by default) */
+        .result-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Result Header (Title & Action Buttons) */
+        .result-header-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .product-brand { font-size: 0.85rem; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 1px; }
+        .product-title { font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; line-height: 1.2; margin: 4px 0 8px; }
+        .product-category { display: inline-flex; align-items: center; gap: 6px; background: var(--cream); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+
+        .result-actions { display: flex; gap: 8px; }
+        .action-btn { 
+            background: var(--cream); border: 1px solid var(--sand); border-radius: 12px; 
+            padding: 10px 16px; font-weight: 600; font-size: 0.9rem; color: var(--charcoal);
+            cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition);
+        }
+        .action-btn:hover { background: #fff; border-color: var(--charcoal); }
+        .action-btn.primary { background: var(--charcoal); color: white; border-color: var(--charcoal); }
+        .action-btn.primary:hover { background: var(--green); border-color: var(--green); }
+
+        /* Score & Rating Grid */
+        .score-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .metric-title { font-size: 0.9rem; font-weight: 700; color: var(--charcoal); opacity: 0.7; margin-bottom: 12px; }
+        .metric-value { font-size: 3.5rem; font-weight: 900; line-height: 1; margin-bottom: 8px; font-family: monospace; letter-spacing: -2px;}
+        
+        /* Dynamic Colors based on bad score */
+        .score-bad { color: var(--orange-alert); }
+        .rating-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: 800; font-size: 1.2rem; }
+        .rating-d { background: rgba(230, 126, 34, 0.15); color: var(--orange-alert); }
+
+        /* AI Analysis Box */
+        .ai-analysis {
+            background: linear-gradient(135deg, rgba(86,115,93,0.05), rgba(201,162,126,0.1));
+            border: 1px solid rgba(86,115,93,0.2);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .ai-header { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--green); margin-bottom: 12px; }
+        .ai-header i { font-size: 20px; }
+        .ai-text { font-size: 1.05rem; font-weight: 500; line-height: 1.6; color: var(--charcoal); }
+
+        /* Alternatives Section */
+        .alternatives-section {
+            background: #fff;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            margin-bottom: 24px;
+        }
+
+        .section-header { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;}
+        
+        .alt-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .alt-card {
+            border: 2px solid rgba(86,115,93,0.1);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+            background: var(--cream);
+        }
+
+        .alt-card:hover { border-color: var(--green); background: #fff; transform: translateY(-2px); }
+        .alt-icon { width: 48px; height: 48px; background: rgba(86,115,93,0.1); color: var(--green); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .alt-info h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 2px; }
+        .alt-info span { font-size: 0.8rem; font-weight: 600; color: var(--green); display: flex; align-items: center; gap: 4px; }
+
+        /* Community Reviews */
+        .reviews-section {
+            background: #fff;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .review-input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .review-input-group input {
+            flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--sand); background: var(--cream); outline: none; font-family: inherit;
+        }
+        .review-input-group button {
+            background: var(--charcoal); color: white; border: none; padding: 0 24px; border-radius: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        .review-item { padding: 16px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .review-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .review-user { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .review-date { font-weight: 500; opacity: 0.5; font-size: 0.8rem; }
+        .review-text { font-size: 0.95rem; opacity: 0.8; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .scan-layout { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .result-header-card { flex-direction: column; gap: 16px; }
+            .result-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+            .action-btn { justify-content: center; }
+            .alt-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="12" fill="#1A1A1A"/>
+                <path d="M12 14H26L14 26H28" stroke="url(#paint0_linear)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="28" cy="14" r="3" fill="#C9A27E"/>
+                <defs>
+                    <linearGradient id="paint0_linear" x1="12" y1="14" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#56735D"/>
+                        <stop offset="1" stop-color="#C9A27E"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="logo-text">zenviro<span class="dot">.</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="scan.html" class="active">Scan</a>
+            <a href="hub.html">Product Hub</a>
+            <a href="shopping.html">Shopping</a>
+            <a href="profile.html">Profile</a>
+        </div>
+        <button class="btn-login" onclick="window.location.href='profile.html'">Log in</button>
+    </nav>
+
+    <div class="container scan-layout">
+        
+        <!-- LEFT COLUMN: Scanner Interface -->
+        <div class="scanner-card">
+            <div class="scanner-header">
+                <h2>Product Scanner</h2>
+                <p>Align barcode/QR in the frame or enter details manually.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="scan-modes">
+                <button class="scan-mode-btn active" onclick="switchMode('barcode', this)"><i class="ph-bold ph-barcode"></i> Barcode</button>
+                <button class="scan-mode-btn" onclick="switchMode('qr', this)"><i class="ph-bold ph-qr-code"></i> QR Code</button>
+                <button class="scan-mode-btn" onclick="switchMode('image', this)"><i class="ph-bold ph-image"></i> Image</button>
+                <button class="scan-mode-btn" onclick="switchMode('manual', this)"><i class="ph-bold ph-keyboard"></i> Manual</button>
+            </div>
+
+            <!-- Viewfinder Area -->
+            <div class="viewfinder-container" id="cameraView">
+                <div class="viewfinder-corners"></div>
+                <div class="scan-laser" id="scanLaser"></div>
+                <i class="ph-light ph-scan" style="font-size: 64px; color: rgba(255,255,255,0.2);"></i>
+            </div>
+
+            <!-- Manual Input Area (Hidden initially) -->
+            <div class="manual-input-container" id="manualView">
+                <i class="ph-fill ph-text-aa" style="font-size: 48px; color: var(--clay); margin-bottom: 16px;"></i>
+                <input type="text" placeholder="e.g. 890103098... " id="manualInput">
+            </div>
+
+            <!-- Action Button -->
+            <button class="btn-action" id="triggerScanBtn" onclick="simulateScan()">
+                <i class="ph-bold ph-scan"></i> Initiate Scan
+            </button>
+        </div>
+
+        <!-- RIGHT COLUMN: Results Section -->
+        <div class="results-section">
+            
+            <!-- Empty State Before Scan -->
+            <div class="empty-state" id="emptyState">
+                <i class="ph-fill ph-target"></i>
+                <h3 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;">Waiting for Input</h3>
+                <p style="font-weight: 500;">Scan a product to reveal its environmental footprint, ingredient safety, and ethical alternatives.</p>
+            </div>
+
+            <!-- Populated Results After Scan -->
+            <div class="result-content" id="resultData">
+                
+                <!-- Result Header -->
+                <div class="result-header-card">
+                    <div>
+                        <div class="product-brand">AquaCorp Plastics</div>
+                        <h1 class="product-title">Standard Bottled Water (500ml)</h1>
+                        <div class="product-category">
+                            <i class="ph-fill ph-bottle"></i> Food & Beverage
+                        </div>
+                    </div>
+                    <div class="result-actions">
+                        <button class="action-btn" onclick="alert('Saved to Profile History!')">
+                            <i class="ph-bold ph-bookmark-simple"></i> Save Scan
+                        </button>
+                        <button class="action-btn primary">
+                            <i class="ph-bold ph-arrows-left-right"></i> Compare
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scores -->
+                <div class="score-grid">
+                    <div class="metric-card">
+                        <div class="metric-title">Sustainability Score</div>
+                        <div class="metric-value score-bad">32<span style="font-size: 1.5rem; color: #ccc;">/100</span></div>
+                        <div style="font-weight: 600; color: var(--charcoal); opacity: 0.6; font-size: 0.85rem;">Needs Improvement</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">Environmental Rating</div>
+                        <div class="metric-value" style="margin-bottom: 16px;">
+                            <span class="rating-badge rating-d">Class D</span>
+                        </div>
+                        <div style="font-weight: 600; color: var(--charcoal); opacity: 0.6; font-size: 0.85rem;">High Carbon Footprint</div>
+                    </div>
+                </div>
+
+                <!-- AI Analysis -->
+                <div class="ai-analysis">
+                    <div class="ai-header"><i class="ph-fill ph-sparkle"></i> zenviro. AI Insight</div>
+                    <div class="ai-text">
+                        This product uses PET plastic which is technically recyclable, however, only 9% of this plastic type globally is repurposed. The brand has high microplastic shedding potential and lacks carbon offset initiatives. Consider switching to reusable or aluminum-canned alternatives.
+                    </div>
+                </div>
+
+                <!-- Alternatives -->
+                <div class="alternatives-section">
+                    <div class="section-header">
+                        Better Alternatives
+                        <a href="hub.html" style="font-size: 0.9rem; color: var(--green); font-weight: 700;">View All <i class="ph-bold ph-arrow-right"></i></a>
+                    </div>
+                    <div class="alt-grid">
+                        <div class="alt-card">
+                            <div class="alt-icon"><i class="ph-fill ph-drop"></i></div>
+                            <div class="alt-info">
+                                <h4>Liquid Death Water</h4>
+                                <span><i class="ph-fill ph-leaf"></i> 88/100 (Aluminum Can)</span>
+                            </div>
+                        </div>
+                        <div class="alt-card">
+                            <div class="alt-icon"><i class="ph-fill ph-flask"></i></div>
+                            <div class="alt-info">
+                                <h4>Boxed Water Is Better</h4>
+                                <span><i class="ph-fill ph-leaf"></i> 94/100 (Paper Carton)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Community Reviews -->
+                <div class="reviews-section">
+                    <div class="section-header">Community Reviews</div>
+                    
+                    <div class="review-input-group">
+                        <input type="text" placeholder="Share your thoughts on this product...">
+                        <button>Post</button>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-user">EcoWarrior99 <span class="review-date">Today</span></div>
+                        <div class="review-text">I used to buy these constantly until I saw the score. Switched to a reusable Yeti and never looked back. Save your money and the planet!</div>
+                    </div>
+                    <div class="review-item">
+                        <div class="review-user">SarahJ_Green <span class="review-date">2 days ago</span></div>
+                        <div class="review-text">The plastic is very flimsy, clear indicator of cheap manufacturing. Glad zenviro flagged the lack of carbon offsets.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Switch between Scan Modes
+        function switchMode(mode, btnElement) {
+            // Update active button state
+            document.querySelectorAll('.scan-mode-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // Toggle view visibility
+            const cameraView = document.getElementById('cameraView');
+            const manualView = document.getElementById('manualView');
+            const triggerBtn = document.getElementById('triggerScanBtn');
+
+            if (mode === 'manual') {
+                cameraView.style.display = 'none';
+                manualView.style.display = 'flex';
+                triggerBtn.innerHTML = '<i class="ph-bold ph-magnifying-glass"></i> Search Code';
+            } else {
+                manualView.style.display = 'none';
+                cameraView.style.display = 'flex';
+                
+                // Change text based on type
+                if(mode === 'barcode') triggerBtn.innerHTML = '<i class="ph-bold ph-barcode"></i> Scan Barcode';
+                if(mode === 'qr') triggerBtn.innerHTML = '<i class="ph-bold ph-qr-code"></i> Scan QR Code';
+                if(mode === 'image') triggerBtn.innerHTML = '<i class="ph-bold ph-image"></i> Analyze Image';
+            }
+        }
+
+        // Simulate Scanning Process
+        function simulateScan() {
+            const btn = document.getElementById('triggerScanBtn');
+            const originalText = btn.innerHTML;
+            const laser = document.getElementById('scanLaser');
+            const emptyState = document.getElementById('emptyState');
+            const resultData = document.getElementById('resultData');
+
+            // UI Feedback: Scanning state
+            btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i> Processing...';
+            btn.style.opacity = '0.8';
+            btn.style.pointerEvents = 'none';
+            
+            // Show laser if in camera view
+            if(document.getElementById('cameraView').style.display !== 'none') {
+                laser.style.display = 'block';
+            }
+
+            // Fake delay for analysis (1.5 seconds)
+            setTimeout(() => {
+                // Reset Button
+                btn.innerHTML = originalText;
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+                laser.style.display = 'none';
+
+                // Swap Panels
+                emptyState.style.display = 'none';
+                resultData.style.display = 'block';
+
+                // Scroll to top of results on mobile
+                if (window.innerWidth <= 900) {
+                    resultData.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

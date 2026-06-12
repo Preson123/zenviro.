@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | zenviro.</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* --- CSS Variables (Shared) --- */
+        :root {
+            --cream: #F7F4ED;
+            --sand: #E8DCC8;
+            --clay: #C9A27E;
+            --earth: #8A6240;
+            --green: #56735D;
+            --charcoal: #1A1A1A;
+            --red-alert: #D9534F;
+            
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- Global Reset & Typography --- */
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--cream); color: var(--charcoal);
+            line-height: 1.6; padding-top: 100px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button, input { font-family: inherit; }
+
+        /* --- Navbar --- */
+        .navbar {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+            width: 95%; max-width: 1150px; background: rgba(247, 244, 237, 0.85);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--radius-lg);
+            padding: 12px 32px; display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        .logo { display: flex; align-items: center; gap: 12px; transition: var(--transition); }
+        .logo-text { font-size: 26px; font-weight: 900; letter-spacing: -1.2px; text-transform: lowercase; }
+        .logo-text span.dot { color: var(--clay); }
+
+        .nav-links { display: flex; gap: 32px; font-weight: 600; font-size: 0.95rem; opacity: 0.8; }
+        .nav-links a:hover, .nav-links a.active { color: var(--green); opacity: 1; transition: var(--transition); }
+        .nav-links a.active { border-bottom: 2px solid var(--green); padding-bottom: 2px; }
+
+        /* --- Mock Login Screen --- */
+        #loginSection {
+            min-height: calc(100vh - 100px); display: flex; align-items: center; justify-content: center;
+            padding: 24px; animation: fadeIn 0.5s ease;
+        }
+        
+        .login-card {
+            background: #fff; width: 100%; max-width: 440px; padding: 48px;
+            border-radius: var(--radius-lg); box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.04); text-align: center;
+        }
+
+        .login-card h1 { font-size: 2rem; font-weight: 900; margin-bottom: 8px; letter-spacing: -1px; }
+        .login-card p { opacity: 0.6; font-weight: 500; margin-bottom: 32px; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; color: var(--charcoal); }
+        .input-group input { 
+            width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--sand);
+            background: var(--cream); font-size: 1rem; transition: var(--transition); outline: none;
+        }
+        .input-group input:focus { border-color: var(--green); background: #fff; }
+
+        .btn-primary {
+            width: 100%; background: var(--green); color: white; padding: 16px;
+            border-radius: 12px; border: none; font-weight: 800; font-size: 1.05rem;
+            cursor: pointer; transition: var(--transition); margin-top: 12px;
+        }
+        .btn-primary:hover { background: var(--charcoal); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+
+        /* --- Dashboard Layout --- */
+        #dashboardSection { display: none; padding: 40px 24px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.5s ease; }
+        
+        .dashboard-grid { display: grid; grid-template-columns: 320px 1fr; gap: 32px; }
+
+        /* User Card (Sidebar) */
+        .user-card {
+            background: #fff; border-radius: var(--radius-lg); padding: 32px;
+            text-align: center; border: 1px solid rgba(0,0,0,0.04);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02); position: sticky; top: 120px;
+        }
+        .avatar {
+            width: 120px; height: 120px; border-radius: 50%; background: var(--sand);
+            margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
+            font-size: 48px; color: var(--earth); border: 4px solid var(--cream);
+        }
+        .user-name { font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+        .user-badge {
+            display: inline-flex; align-items: center; gap: 6px; background: rgba(86,115,93,0.1);
+            color: var(--green); padding: 4px 12px; border-radius: 20px; font-weight: 800;
+            font-size: 0.75rem; text-transform: uppercase; margin: 12px 0;
+        }
+        .join-date { font-size: 0.85rem; font-weight: 600; opacity: 0.5; margin-bottom: 32px; }
+
+        /* Sidebar Navigation */
+        .side-nav { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .side-nav-btn {
+            background: transparent; border: none; padding: 14px 20px; border-radius: 12px;
+            font-weight: 700; font-size: 0.95rem; color: var(--charcoal); cursor: pointer;
+            display: flex; align-items: center; gap: 12px; transition: var(--transition); opacity: 0.6;
+        }
+        .side-nav-btn:hover { background: var(--cream); opacity: 1; }
+        .side-nav-btn.active { background: var(--charcoal); color: white; opacity: 1; }
+
+        /* Main Content Area */
+        .dashboard-content { background: #fff; border-radius: var(--radius-lg); padding: 40px; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+        .tab-section { display: none; animation: fadeIn 0.3s ease; }
+        .tab-section.active { display: block; }
+        .section-header { font-size: 1.8rem; font-weight: 900; margin-bottom: 32px; letter-spacing: -0.5px; }
+
+        /* Statistics Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-box { background: var(--cream); padding: 24px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 20px; }
+        .stat-icon { width: 56px; height: 56px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--clay); }
+        .stat-value { font-size: 2rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+        .stat-label { font-size: 0.85rem; font-weight: 700; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.5px;}
+
+        /* List Items (Scans, Reviews, Wishlist) */
+        .list-container { display: flex; flex-direction: column; gap: 16px; }
+        .list-item { display: flex; align-items: center; gap: 20px; padding: 16px; border: 1px solid var(--sand); border-radius: var(--radius-md); transition: var(--transition); }
+        .list-item:hover { border-color: var(--clay); transform: translateX(4px); }
+        .item-icon { width: 48px; height: 48px; background: var(--cream); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--green); }
+        .item-details { flex: 1; }
+        .item-title { font-weight: 800; font-size: 1.05rem; }
+        .item-sub { font-size: 0.85rem; font-weight: 500; opacity: 0.6; margin-top: 4px; }
+        .item-score { font-weight: 800; color: var(--green); background: rgba(86,115,93,0.1); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; }
+
+        /* Order Cards Styling */
+        .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--sand); }
+        .order-id { font-weight: 800; font-size: 1.1rem; }
+        .order-date { font-size: 0.85rem; opacity: 0.6; font-weight: 500; }
+        .order-status { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; }
+        .status-delivered { background: rgba(86,115,93,0.1); color: var(--green); }
+        .status-transit { background: rgba(201,162,126,0.2); color: var(--earth); }
+        .order-body { display: flex; gap: 16px; align-items: center; }
+        .order-image-placeholder { width: 64px; height: 64px; background: var(--cream); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--clay); flex-shrink: 0; }
+        .order-details-text h4 { font-weight: 800; margin-bottom: 4px; }
+        .order-details-text p { font-size: 0.9rem; opacity: 0.7; font-weight: 500; }
+        .order-tracking { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--sand); font-size: 0.9rem; font-weight: 700; color: var(--charcoal); display: flex; align-items: center; gap: 8px;}
+
+        /* Settings Area */
+        .settings-group { margin-bottom: 32px; }
+        .settings-group h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--sand); }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+        .setting-info h4 { font-weight: 700; margin-bottom: 4px; }
+        .setting-info p { font-size: 0.85rem; opacity: 0.6; font-weight: 500; }
+        
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--sand); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--green); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .user-card { position: static; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="12" fill="#1A1A1A"/>
+                <path d="M12 14H26L14 26H28" stroke="url(#paint0_linear)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="28" cy="14" r="3" fill="#C9A27E"/>
+                <defs>
+                    <linearGradient id="paint0_linear" x1="12" y1="14" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#56735D"/>
+                        <stop offset="1" stop-color="#C9A27E"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="logo-text">zenviro<span class="dot">.</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="scan.html">Scan</a>
+            <a href="hub.html">Product Hub</a>
+            <a href="shopping.html">Shopping</a>
+            <a href="profile.html" class="active" id="navProfileLink">Log in</a>
+        </div>
+    </nav>
+
+    <!-- 1. MOCK LOGIN SCREEN -->
+    <section id="loginSection">
+        <div class="login-card">
+            <h1>Welcome Back</h1>
+            <p>Enter your details to access your dashboard.</p>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" placeholder="hello@zenviro.com" required value="demo@zenviro.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="••••••••" required value="password123">
+                </div>
+                <button type="submit" class="btn-primary">Sign In to Dashboard</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 2. MAIN DASHBOARD (Hidden until logged in) -->
+    <section id="dashboardSection">
+        <div class="dashboard-grid">
+            
+            <!-- Sidebar / User Card -->
+            <aside class="user-card">
+                <div class="avatar"><i class="ph-fill ph-user"></i></div>
+                <div class="user-name">Aarav Patel</div>
+                <div class="user-badge"><i class="ph-fill ph-leaf"></i> Eco Warrior</div>
+                <div class="join-date">Joined October 2023</div>
+
+                <div class="side-nav">
+                    <button class="side-nav-btn active" onclick="switchTab('tab-overview', this)">
+                        <i class="ph-bold ph-squares-four"></i> Dashboard Overview
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('tab-orders', this)">
+                        <i class="ph-bold ph-package"></i> My Orders
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('tab-history', this)">
+                        <i class="ph-bold ph-scan"></i> Scan History
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('tab-saved', this)">
+                        <i class="ph-bold ph-heart"></i> Saved Products
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('tab-reviews', this)">
+                        <i class="ph-bold ph-star"></i> My Reviews
+                    </button>
+                    <button class="side-nav-btn" onclick="switchTab('tab-settings', this)">
+                        <i class="ph-bold ph-gear"></i> Account Settings
+                    </button>
+                    <button class="side-nav-btn" onclick="handleLogout()" style="color: var(--red-alert); margin-top: 24px;">
+                        <i class="ph-bold ph-sign-out"></i> Log Out
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="dashboard-content">
+                
+                <!-- OVERVIEW TAB -->
+                <div id="tab-overview" class="tab-section active">
+                    <h2 class="section-header">Your Impact Statistics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-icon" style="color: var(--green);"><i class="ph-fill ph-scan"></i></div>
+                            <div>
+                                <div class="stat-value">124</div>
+                                <div class="stat-label">Total Scans</div>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon" style="color: var(--clay);"><i class="ph-fill ph-paper-plane-tilt"></i></div>
+                            <div>
+                                <div class="stat-value">12</div>
+                                <div class="stat-label">Requests Raised</div>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon" style="color: var(--earth);"><i class="ph-fill ph-star"></i></div>
+                            <div>
+                                <div class="stat-value">45</div>
+                                <div class="stat-label">Reviews Posted</div>
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-icon" style="color: var(--red-alert);"><i class="ph-fill ph-heart"></i></div>
+                            <div>
+                                <div class="stat-value">18</div>
+                                <div class="stat-label">Saved Products</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-bottom: 16px; font-weight: 800;">Recent Activity</h3>
+                    <div class="list-container">
+                        <div class="list-item">
+                            <div class="item-icon"><i class="ph-fill ph-scan"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Scanned "Coca Cola PET Bottle"</div>
+                                <div class="item-sub">2 hours ago</div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div class="item-icon" style="color: var(--earth);"><i class="ph-fill ph-star"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Reviewed "Beco Bamboo Tissues"</div>
+                                <div class="item-sub">Yesterday at 4:30 PM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MY ORDERS TAB -->
+                <div id="tab-orders" class="tab-section">
+                    <h2 class="section-header">My Orders</h2>
+                    <div class="list-container">
+                        
+                        <!-- Active Order (In Transit) -->
+                        <div class="list-item" style="flex-direction: column; align-items: stretch;">
+                            <div class="order-header">
+                                <div>
+                                    <div class="order-id">Order #ZN-88492</div>
+                                    <div class="order-date">Placed on June 10, 2026</div>
+                                </div>
+                                <div class="order-status status-transit">In Transit</div>
+                            </div>
+                            <div class="order-body">
+                                <div class="order-image-placeholder"><i class="ph-fill ph-handbag"></i></div>
+                                <div class="order-details-text">
+                                    <h4>Customizable Kraft Paper Bags (B2B)</h4>
+                                    <p>Qty: 50,000 Units • Total: ₹45,000</p>
+                                </div>
+                            </div>
+                            <div class="order-tracking">
+                                <i class="ph-bold ph-truck" style="color: var(--earth); font-size: 1.2rem;"></i>
+                                Estimated Delivery: To be delivered by June 15, 2026
+                            </div>
+                        </div>
+
+                        <!-- Previous Order (Delivered) -->
+                        <div class="list-item" style="flex-direction: column; align-items: stretch;">
+                            <div class="order-header">
+                                <div>
+                                    <div class="order-id">Order #ZN-77301</div>
+                                    <div class="order-date">Placed on May 22, 2026</div>
+                                </div>
+                                <div class="order-status status-delivered">Delivered</div>
+                            </div>
+                            <div class="order-body">
+                                <div class="order-image-placeholder"><i class="ph-fill ph-package"></i></div>
+                                <div class="order-details-text">
+                                    <h4>Biodegradable Corrugated Boxes</h4>
+                                    <p>Qty: 10,000 Units • Total: ₹1,80,000</p>
+                                </div>
+                            </div>
+                            <div class="order-tracking">
+                                <i class="ph-bold ph-check-circle" style="color: var(--green); font-size: 1.2rem;"></i>
+                                Delivered successfully on May 28, 2026
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- SCAN HISTORY TAB -->
+                <div id="tab-history" class="tab-section">
+                    <h2 class="section-header">Scan History</h2>
+                    <div class="list-container">
+                        <div class="list-item">
+                            <div class="item-icon" style="color: var(--orange-alert); background: rgba(230,126,34,0.1);"><i class="ph-fill ph-bottle"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Plastic Water Bottle</div>
+                                <div class="item-sub">Generic Brand • Scanned Oct 12</div>
+                            </div>
+                            <div class="item-score" style="color: var(--orange-alert); background: rgba(230,126,34,0.1);">Score: 24/100</div>
+                        </div>
+                        <div class="list-item">
+                            <div class="item-icon"><i class="ph-fill ph-spray-bottle"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Koparo Surface Cleaner</div>
+                                <div class="item-sub">Koparo • Scanned Oct 10</div>
+                            </div>
+                            <div class="item-score">Score: 94/100</div>
+                        </div>
+                        <div class="list-item">
+                            <div class="item-icon" style="color: var(--earth); background: rgba(138,98,64,0.1);"><i class="ph-fill ph-t-shirt"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Polyester Graphic Tee</div>
+                                <div class="item-sub">Fast Fashion Co • Scanned Oct 5</div>
+                            </div>
+                            <div class="item-score" style="color: var(--earth); background: rgba(138,98,64,0.1);">Score: 45/100</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SAVED PRODUCTS TAB -->
+                <div id="tab-saved" class="tab-section">
+                    <h2 class="section-header">Saved Products (Wishlist)</h2>
+                    <div class="list-container">
+                        <div class="list-item">
+                            <div class="item-icon" style="color: var(--red-alert); background: rgba(217,83,79,0.1);"><i class="ph-fill ph-heart"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Responsible Whatr (Aluminium Can)</div>
+                                <div class="item-sub">Added to wishlist • ₹60</div>
+                            </div>
+                            <button class="btn-primary" style="width: auto; padding: 8px 16px; margin: 0; border-radius: 8px;" onclick="window.location.href='shopping.html'">Buy</button>
+                        </div>
+                        <div class="list-item">
+                            <div class="item-icon" style="color: var(--red-alert); background: rgba(217,83,79,0.1);"><i class="ph-fill ph-heart"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Phool Corrugated Boxes</div>
+                                <div class="item-sub">Added to wishlist • Wholesale</div>
+                            </div>
+                            <button class="btn-primary" style="width: auto; padding: 8px 16px; margin: 0; border-radius: 8px;" onclick="window.location.href='shopping.html'">Buy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REVIEWS TAB -->
+                <div id="tab-reviews" class="tab-section">
+                    <h2 class="section-header">My Reviews</h2>
+                    <div class="list-container">
+                        <div class="list-item" style="align-items: flex-start;">
+                            <div class="item-icon" style="color: #F1C40F; background: rgba(241,196,15,0.1);"><i class="ph-fill ph-star"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Beco Bamboo Tissues</div>
+                                <div style="color: #F1C40F; margin: 4px 0; font-size: 14px;">★★★★★</div>
+                                <div class="item-sub">"Absolutely love these! They hold up perfectly and knowing they are tree-free makes it even better for our office supplies."</div>
+                            </div>
+                        </div>
+                        <div class="list-item" style="align-items: flex-start;">
+                            <div class="item-icon" style="color: #F1C40F; background: rgba(241,196,15,0.1);"><i class="ph-fill ph-star"></i></div>
+                            <div class="item-details">
+                                <div class="item-title">Chuk Bagasse Plates</div>
+                                <div style="color: #F1C40F; margin: 4px 0; font-size: 14px;">★★★★☆</div>
+                                <div class="item-sub">"Great sturdy plates for our events. Only giving 4 stars because the bulk packaging was a bit tough to open, but the product is solid."</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS TAB -->
+                <div id="tab-settings" class="tab-section">
+                    <h2 class="section-header">Account Settings</h2>
+                    
+                    <div class="settings-group">
+                        <h3>App Preferences</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Dark Mode</h4>
+                                <p>Switch the dashboard to a darker theme.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Notifications</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Email Alerts</h4>
+                                <p>Receive updates about requests and product recalls.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Weekly Digest</h4>
+                                <p>Get a weekly summary of your eco-impact.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-group">
+                        <h3>Privacy</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Public Profile</h4>
+                                <p>Allow other users to see your eco-warrior badge and reviews.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </section>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Mock Login Handler
+        function handleLogin(event) {
+            event.preventDefault(); // Stop form from reloading page
+            
+            // Hide Login, Show Dashboard
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            
+            // Update Navbar link to say 'Profile' instead of 'Log in'
+            document.getElementById('navProfileLink').innerText = 'Profile';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Mock Logout Handler
+        function handleLogout() {
+            // Hide Dashboard, Show Login
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'flex';
+            
+            // Revert Navbar link
+            document.getElementById('navProfileLink').innerText = 'Log in';
+            
+            // Reset to overview tab for next login
+            switchTab('tab-overview', document.querySelector('.side-nav-btn'));
+            
+            window.scrollTo(0, 0);
+        }
+
+        // Dashboard Tab Switcher
+        function switchTab(tabId, btnElement) {
+            // Remove active class from all buttons
+            document.querySelectorAll('.side-nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            btnElement.classList.add('active');
+
+            // Hide all tab contents
+            document.querySelectorAll('.tab-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+        }
+    </script>
+</body>
+</html>

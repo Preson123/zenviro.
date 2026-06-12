@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping | zenviro.</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* --- CSS Variables (Shared) --- */
+        :root {
+            --cream: #F7F4ED;
+            --sand: #E8DCC8;
+            --clay: #C9A27E;
+            --earth: #8A6240;
+            --green: #56735D;
+            --charcoal: #1A1A1A;
+            --red-alert: #D9534F;
+            --orange-alert: #E67E22;
+            
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- Global Reset & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-top: 100px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button, input { font-family: inherit; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 1150px;
+            background: rgba(247, 244, 237, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius-lg);
+            padding: 12px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        .logo { display: flex; align-items: center; gap: 12px; transition: var(--transition); }
+        .logo:hover { transform: scale(1.02); }
+        .logo-text { font-size: 26px; font-weight: 900; letter-spacing: -1.2px; color: var(--charcoal); text-transform: lowercase; }
+        .logo-text span.dot { color: var(--clay); }
+
+        .nav-links { display: flex; gap: 32px; font-weight: 600; font-size: 0.95rem; opacity: 0.8; }
+        .nav-links a:hover, .nav-links a.active { color: var(--green); opacity: 1; transition: var(--transition); }
+        .nav-links a.active { border-bottom: 2px solid var(--green); padding-bottom: 2px; }
+
+        .nav-actions { display: flex; align-items: center; gap: 16px; }
+        
+        .icon-btn {
+            background: transparent; border: none; font-size: 24px; color: var(--charcoal);
+            cursor: pointer; position: relative; transition: var(--transition); display: flex; align-items: center;
+        }
+        .icon-btn:hover { color: var(--green); transform: translateY(-2px); }
+        
+        .badge {
+            position: absolute; top: -6px; right: -8px; background: var(--red-alert); color: white;
+            font-size: 0.65rem; font-weight: 800; width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .btn-login { background: var(--charcoal); color: white; padding: 12px 28px; border-radius: 30px; font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer; transition: var(--transition); }
+        .btn-login:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(86, 115, 93, 0.3); }
+
+        /* --- Shop Header & Smart Search --- */
+        .shop-header { text-align: center; padding: 60px 0 20px; display: flex; flex-direction: column; align-items: center; }
+        .ai-assistant-badge {
+            display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, rgba(86,115,93,0.1), rgba(201,162,126,0.15));
+            color: var(--green); padding: 8px 20px; border-radius: 30px; font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; border: 1px solid rgba(86,115,93,0.2);
+        }
+        .shop-title { font-size: 4rem; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 32px; line-height: 1.1; }
+        .shop-title span { color: var(--clay); }
+
+        .search-container { width: 100%; max-width: 600px; position: relative; margin-bottom: 32px; }
+        .search-container i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 24px; color: var(--clay); }
+        .shop-search { width: 100%; padding: 20px 20px 20px 56px; border-radius: 40px; border: 2px solid var(--sand); background: #fff; font-size: 1.1rem; font-weight: 500; outline: none; transition: var(--transition); box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+        .shop-search:focus { border-color: var(--green); box-shadow: 0 0 0 6px rgba(86,115,93,0.1); }
+        .btn-search { position: absolute; right: 8px; top: 8px; bottom: 8px; background: var(--charcoal); color: white; border: none; border-radius: 32px; padding: 0 24px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+        .btn-search:hover { background: var(--green); }
+
+        /* --- Filter Area --- */
+        .filter-area { width: 100%; max-width: 800px; margin: 0 auto 40px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+        .toggle-container { display: flex; background: rgba(232, 220, 200, 0.4); padding: 6px; border-radius: 40px; position: relative; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        .toggle-btn { flex: 1; padding: 12px 32px; border: none; background: transparent; font-weight: 800; font-size: 0.95rem; color: var(--charcoal); opacity: 0.6; cursor: pointer; border-radius: 30px; transition: var(--transition); position: relative; z-index: 2; }
+        .toggle-btn.active { opacity: 1; color: var(--green); background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .category-pills { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .cat-pill { padding: 10px 20px; border-radius: 30px; border: 1px solid var(--sand); background: var(--cream); font-weight: 600; font-size: 0.9rem; color: var(--charcoal); cursor: pointer; transition: var(--transition); }
+        .cat-pill:hover { border-color: var(--clay); }
+        .cat-pill.active { background: var(--charcoal); color: white; border-color: var(--charcoal); }
+
+        /* --- Product Grid & Infinite Scroll --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px; }
+        .product-card { background: #fff; border-radius: var(--radius-lg); padding: 24px; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 4px 20px rgba(0,0,0,0.02); transition: var(--transition); position: relative; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.06); border-color: rgba(86,115,93,0.2); }
+
+        .wishlist-btn { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; background: var(--cream); border: none; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--charcoal); cursor: pointer; transition: var(--transition); z-index: 10; }
+        .wishlist-btn:hover { background: var(--red-alert); color: white; }
+        .wishlist-btn.active { color: var(--red-alert); }
+
+        .best-seller-badge { position: absolute; top: 16px; left: 16px; background: var(--clay); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+        .product-icon { width: 64px; height: 64px; background: var(--cream); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--earth); margin-bottom: 20px; }
+        .product-brand { font-size: 0.75rem; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;}
+        .product-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 12px; line-height: 1.3;}
+        
+        .score-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 0.8rem; margin-bottom: 16px; }
+        .score-excellent { background: rgba(86,115,93,0.1); color: var(--green); }
+        .score-good { background: rgba(201,162,126,0.2); color: var(--earth); }
+
+        .price-area { margin-top: auto; margin-bottom: 16px; }
+        .product-price { font-size: 1.4rem; font-weight: 900; color: var(--charcoal); }
+        .bulk-savings { font-size: 0.8rem; font-weight: 700; color: var(--green); background: rgba(86,115,93,0.1); padding: 4px 10px; border-radius: 12px; display: inline-block; margin-top: 4px;}
+
+        /* Customization UI */
+        .custom-upload-area { margin-top: 12px; padding-top: 16px; border-top: 1px dashed var(--sand); display: flex; flex-direction: column; gap: 10px; }
+        .custom-checkbox-label { font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--charcoal); }
+        .custom-checkbox-label input[type="checkbox"] { accent-color: var(--green); width: 16px; height: 16px; cursor: pointer; }
+        .file-upload-input { display: none; width: 100%; font-size: 0.8rem; padding: 8px; border: 1px solid var(--sand); border-radius: 8px; background: var(--cream); color: var(--charcoal); cursor: pointer; transition: var(--transition); }
+        .file-upload-input:hover { border-color: var(--green); }
+        .file-upload-input::file-selector-button { background: var(--charcoal); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-right: 12px; transition: var(--transition); }
+        .file-upload-input::file-selector-button:hover { background: var(--green); }
+
+        .buy-btn { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--charcoal); background: transparent; font-weight: 700; color: var(--charcoal); cursor: pointer; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .buy-btn:hover { background: var(--charcoal); color: white; }
+
+        .loading-sentinel { display: flex; justify-content: center; padding: 40px 0; opacity: 0; transition: var(--transition); }
+        .loading-sentinel.visible { opacity: 1; }
+        .loading-sentinel i { font-size: 32px; color: var(--clay); animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .end-message { text-align: center; padding: 40px 0; font-weight: 600; opacity: 0.5; display: none; }
+
+        /* --- Side Drawers (Cart & Wishlist) --- */
+        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 2000; opacity: 0; pointer-events: none; transition: var(--transition); }
+        .drawer-overlay.active { opacity: 1; pointer-events: all; }
+        
+        .drawer { position: fixed; top: 0; right: -450px; width: 100%; max-width: 400px; height: 100%; background: #fff; z-index: 2001; box-shadow: -10px 0 40px rgba(0,0,0,0.1); transition: var(--transition); display: flex; flex-direction: column; padding: 32px 24px; }
+        .drawer.active { right: 0; }
+        
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--sand); }
+        .drawer-header h2 { font-size: 1.5rem; font-weight: 900; }
+        .close-drawer { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--charcoal); }
+        .close-drawer:hover { color: var(--red-alert); }
+
+        .drawer-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .empty-state { text-align: center; padding: 40px 0; opacity: 0.6; font-weight: 600; }
+        
+        .cart-item { display: flex; gap: 16px; background: var(--cream); padding: 12px; border-radius: var(--radius-md); align-items: center; position: relative; }
+        .cart-item-icon { width: 48px; height: 48px; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--earth); flex-shrink: 0; }
+        .cart-item-details { flex: 1; min-width: 0; }
+        .cart-item-name { font-weight: 800; font-size: 0.95rem; line-height: 1.2; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cart-item-price { font-weight: 700; color: var(--green); font-size: 0.9rem; }
+        .custom-tag { font-size: 0.7rem; background: var(--clay); color: white; padding: 2px 6px; border-radius: 8px; font-weight: 800; text-transform: uppercase; margin-left: 6px; }
+        .remove-btn { background: none; border: none; color: var(--red-alert); font-size: 20px; cursor: pointer; padding: 8px; }
+
+        .drawer-footer { padding-top: 24px; border-top: 1px solid var(--sand); margin-top: auto; }
+        .total-row { display: flex; justify-content: space-between; font-weight: 900; font-size: 1.2rem; margin-bottom: 16px; }
+        .checkout-btn { width: 100%; background: var(--green); color: white; padding: 16px; border-radius: var(--radius-lg); border: none; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: var(--transition); }
+        .checkout-btn:hover { background: var(--charcoal); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="12" fill="#1A1A1A"/>
+                <path d="M12 14H26L14 26H28" stroke="url(#paint0_linear)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="28" cy="14" r="3" fill="#C9A27E"/>
+                <defs>
+                    <linearGradient id="paint0_linear" x1="12" y1="14" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#56735D"/>
+                        <stop offset="1" stop-color="#C9A27E"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="logo-text">zenviro<span class="dot">.</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="scan.html">Scan</a>
+            <a href="hub.html">Product Hub</a>
+            <a href="shopping.html" class="active">Shopping</a>
+            <a href="profile.html">Profile</a> <!-- Profile Restored Here -->
+        </div>
+        <div class="nav-actions">
+            <button class="icon-btn" onclick="toggleDrawer('wishlistDrawer')">
+                <i class="ph-bold ph-heart"></i><span id="wishBadge" class="badge" style="display:none;">0</span>
+            </button>
+            <button class="icon-btn" onclick="toggleDrawer('cartDrawer')">
+                <i class="ph-bold ph-shopping-cart"></i><span id="cartBadge" class="badge" style="display:none;">0</span>
+            </button>
+            <button class="btn-login" onclick="window.location.href='profile.html'">Log in</button>
+        </div>
+    </nav>
+
+    <!-- Side Drawers -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeAllDrawers()"></div>
+    
+    <!-- Cart Drawer -->
+    <div class="drawer" id="cartDrawer">
+        <div class="drawer-header">
+            <h2>Your Cart</h2>
+            <button class="close-drawer" onclick="closeAllDrawers()"><i class="ph-bold ph-x"></i></button>
+        </div>
+        <div class="drawer-items" id="cartItems">
+            <div class="empty-state">Your cart is currently empty.</div>
+        </div>
+        <div class="drawer-footer">
+            <div class="total-row">
+                <span>Total</span>
+                <span id="cartTotal">₹0</span>
+            </div>
+            <button class="checkout-btn" onclick="processCheckout()"><i class="ph-bold ph-lock-key"></i> Secure Checkout</button>
+        </div>
+    </div>
+
+    <!-- Wishlist Drawer -->
+    <div class="drawer" id="wishlistDrawer">
+        <div class="drawer-header">
+            <h2>Saved Items</h2>
+            <button class="close-drawer" onclick="closeAllDrawers()"><i class="ph-bold ph-x"></i></button>
+        </div>
+        <div class="drawer-items" id="wishlistItems">
+            <div class="empty-state">No items in your wishlist yet.</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header & Search -->
+        <header class="shop-header">
+            <div class="ai-assistant-badge">
+                <i class="ph-fill ph-sparkle"></i> Smart Shopping Assistant
+            </div>
+            <h1 class="shop-title">Shop wholesale <span>sustainably.</span></h1>
+            
+            <div class="search-container">
+                <i class="ph-bold ph-magnifying-glass"></i>
+                <input type="text" id="shopSearch" class="shop-search" placeholder="Try searching 'Custom Paper Bags'..." onkeypress="handleEnter(event)">
+                <button class="btn-search" onclick="triggerSearch()">Find Items</button>
+            </div>
+
+            <div class="filter-area" id="filterArea">
+                <div class="toggle-container">
+                    <button class="toggle-btn active" id="btnIndiv" onclick="setPricing('indiv')">Retail (Singles)</button>
+                    <button class="toggle-btn" id="btnBulk" onclick="setPricing('bulk')">Wholesale B2B (Scale)</button>
+                </div>
+                <div class="category-pills">
+                    <button class="cat-pill active" onclick="setCategory('all', this)">All Items</button>
+                    <button class="cat-pill" onclick="setCategory('paper', this)"><i class="ph-fill ph-package"></i> Packaging</button>
+                    <button class="cat-pill" onclick="setCategory('household', this)"><i class="ph-fill ph-sparkle"></i> Facility</button>
+                    <button class="cat-pill" onclick="setCategory('apparel', this)"><i class="ph-fill ph-t-shirt"></i> Uniforms</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- DEFAULT VIEW -->
+        <div id="defaultView">
+            <div class="product-grid" id="productGrid"></div>
+            <div class="loading-sentinel" id="loadingSentinel"><i class="ph-bold ph-spinner-gap"></i></div>
+            <div class="end-message" id="endMessage">You've reached the end of the catalog.</div>
+        </div>
+    </div>
+
+    <script>
+        // Data: Updated with massive B2B quantities, heavily discounted prices, and customization flags
+        const productDatabase = [
+            // PACKAGING (Massive B2B scale)
+            { id: 1, cat: 'paper', brand: "EcoPack India", name: "Customizable Kraft Paper Bags", icon: "ph-handbag", score: 95, pIndiv: 12, pBulk: 45000, bulkDesc: "50,000 Units (₹0.90/ea)", bestSeller: true, customizable: true },
+            { id: 2, cat: 'paper', brand: "Phool", name: "Biodegradable Corrugated Boxes", icon: "ph-package", score: 98, pIndiv: 45, pBulk: 180000, bulkDesc: "10,000 Units (₹18/ea)", bestSeller: true, customizable: true },
+            { id: 3, cat: 'paper', brand: "Chuk", name: "Compostable Delivery Containers", icon: "ph-archive-box", score: 90, pIndiv: 22, pBulk: 30000, bulkDesc: "5,000 Units (₹6/ea)", bestSeller: true, customizable: true },
+            { id: 4, cat: 'paper', brand: "Beco", name: "Unbleached Tissue Rolls", icon: "ph-wind", score: 96, pIndiv: 40, pBulk: 12000, bulkDesc: "1,000 Rolls", bestSeller: false, customizable: false },
+            { id: 5, cat: 'paper', brand: "Brown Living", name: "Cloth Delivery Totes", icon: "ph-tote", score: 88, pIndiv: 80, pBulk: 25000, bulkDesc: "500 Units", bestSeller: true, customizable: true },
+            
+            // FACILITY / HOUSEHOLD (Lowered prices for B2B)
+            { id: 7, cat: 'household', brand: "Bare Necessities", name: "Zero Waste Floor Cleaner", icon: "ph-sparkle", score: 96, pIndiv: 120, pBulk: 8500, bulkDesc: "100 Liters Bulk", bestSeller: true, customizable: false },
+            { id: 8, cat: 'household', brand: "Koparo", name: "Commercial Surface Disinfectant", icon: "ph-spray-bottle", score: 94, pIndiv: 180, pBulk: 12000, bulkDesc: "50 Canisters (5L ea)", bestSeller: true, customizable: false },
+            { id: 9, cat: 'household', brand: "BubbleNut Wash", name: "Soapnut Liquid Wash", icon: "ph-waves", score: 98, pIndiv: 150, pBulk: 7000, bulkDesc: "200 Liters", bestSeller: false, customizable: false },
+
+            // UNIFORMS / APPAREL
+            { id: 19, cat: 'apparel', brand: "Bombay Shirt Co", name: "Organic Cotton Staff Polos", icon: "ph-t-shirt", score: 95, pIndiv: 899, pBulk: 225000, bulkDesc: "500 Shirts (₹450/ea)", bestSeller: true, customizable: true },
+            { id: 20, cat: 'apparel', brand: "Doodlage", name: "Upcycled Delivery Jackets", icon: "ph-coat-hanger", score: 98, pIndiv: 1200, pBulk: 80000, bulkDesc: "100 Jackets", bestSeller: true, customizable: true },
+            { id: 21, cat: 'apparel', brand: "No Nasties", name: "Canvas Aprons", icon: "ph-user", score: 99, pIndiv: 450, pBulk: 30000, bulkDesc: "100 Aprons", bestSeller: false, customizable: true }
+        ];
+
+        // State
+        let currentCategory = 'all';
+        let isBulkMode = false;
+        let displayedItems = [];
+        let itemsPerPage = 6;
+        let currentIndex = 0;
+
+        // Shopping Cart & Wishlist Arrays
+        let cart = [];
+        let wishlist = [];
+
+        const grid = document.getElementById('productGrid');
+        const loadingSentinel = document.getElementById('loadingSentinel');
+        const endMessage = document.getElementById('endMessage');
+
+        function setPricing(mode) {
+            isBulkMode = (mode === 'bulk');
+            document.getElementById('btnIndiv').classList.toggle('active', !isBulkMode);
+            document.getElementById('btnBulk').classList.toggle('active', isBulkMode);
+            resetGrid();
+        }
+
+        function setCategory(cat, btnElem) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => btn.classList.remove('active'));
+            btnElem.classList.add('active');
+            resetGrid();
+        }
+
+        // Toggle Upload Field visibility
+        function toggleUploadField(checkbox, id) {
+            const uploadDiv = document.getElementById(`upload-area-${id}`);
+            if (checkbox.checked) {
+                uploadDiv.style.display = 'block';
+            } else {
+                uploadDiv.style.display = 'none';
+            }
+        }
+
+        function createProductCard(product) {
+            const price = isBulkMode ? product.pBulk : product.pIndiv;
+            const extraText = isBulkMode ? `<div class="bulk-savings">${product.bulkDesc}</div>` : '';
+            const bestSellerBadge = (isBulkMode && product.bestSeller) ? `<div class="best-seller-badge"><i class="ph-fill ph-fire"></i> Best Seller</div>` : '';
+            const scoreClass = product.score >= 90 ? 'score-excellent' : 'score-good';
+            
+            const isWished = wishlist.some(item => item.id === product.id);
+            const wishIcon = isWished ? 'ph-fill active' : 'ph-bold';
+
+            // Customization HTML injection if Bulk Mode AND item is customizable
+            let customizationHTML = '';
+            if (isBulkMode && product.customizable) {
+                customizationHTML = `
+                    <div class="custom-upload-area">
+                        <label class="custom-checkbox-label">
+                            <input type="checkbox" id="custom-check-${product.id}" onchange="toggleUploadField(this, ${product.id})">
+                            Add Custom Branding / Logo
+                        </label>
+                        <input type="file" id="upload-area-${product.id}" class="file-upload-input" accept=".png, .jpg, .jpeg, .svg, .pdf">
+                    </div>
+                `;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                ${bestSellerBadge}
+                <button class="wishlist-btn ${isWished ? 'active' : ''}" onclick="toggleWish(this, event, ${product.id})">
+                    <i class="${wishIcon} ph-heart"></i>
+                </button>
+                <div class="product-icon"><i class="ph-fill ${product.icon}"></i></div>
+                <div class="product-brand">${product.brand}</div>
+                <div class="product-name">${product.name}</div>
+                <div class="score-badge ${scoreClass}"><i class="ph-fill ph-leaf"></i> ${product.score}/100</div>
+                <div class="price-area">
+                    <div class="product-price">₹${price.toLocaleString('en-IN')}</div>
+                    ${extraText}
+                </div>
+                ${customizationHTML}
+                <button class="buy-btn" onclick="addToCart(${product.id})" style="margin-top: 16px;">
+                    <i class="ph-bold ph-shopping-cart"></i> ${isBulkMode ? 'Add Bulk Order' : 'Add to Cart'}
+                </button>
+            `;
+            return card;
+        }
+
+        function resetGrid() {
+            grid.innerHTML = '';
+            currentIndex = 0;
+            endMessage.style.display = 'none';
+            
+            if (currentCategory === 'all') {
+                displayedItems = [...productDatabase];
+            } else {
+                displayedItems = productDatabase.filter(p => p.cat === currentCategory);
+            }
+            // Shuffle
+            displayedItems.sort(() => Math.random() - 0.5);
+            loadMoreItems();
+        }
+
+        function loadMoreItems() {
+            if (currentIndex >= displayedItems.length) {
+                loadingSentinel.classList.remove('visible');
+                endMessage.style.display = 'block';
+                return;
+            }
+
+            loadingSentinel.classList.add('visible');
+            setTimeout(() => {
+                const chunk = displayedItems.slice(currentIndex, currentIndex + itemsPerPage);
+                chunk.forEach(product => {
+                    grid.appendChild(createProductCard(product));
+                });
+                currentIndex += itemsPerPage;
+                loadingSentinel.classList.remove('visible');
+                
+                if (currentIndex >= displayedItems.length) {
+                    endMessage.style.display = 'block';
+                }
+            }, 400);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && currentIndex > 0 && currentIndex < displayedItems.length) {
+                loadMoreItems();
+            }
+        }, { rootMargin: '100px' });
+        observer.observe(loadingSentinel);
+
+        /* --- CART & WISHLIST LOGIC --- */
+        function getProductById(id) {
+            return productDatabase.find(p => p.id === id);
+        }
+
+        function toggleWish(btn, event, productId) {
+            event.stopPropagation();
+            const product = getProductById(productId);
+            if(!product) return;
+
+            const index = wishlist.findIndex(item => item.id === productId);
+            if(index > -1) {
+                wishlist.splice(index, 1);
+                btn.classList.remove('active');
+                btn.querySelector('i').className = 'ph-bold ph-heart';
+            } else {
+                wishlist.push(product);
+                btn.classList.add('active');
+                btn.querySelector('i').className = 'ph-fill ph-heart';
+            }
+            updateDrawersUI();
+        }
+
+        function addToCart(productId) {
+            const product = getProductById(productId);
+            if(!product) return;
+            
+            const price = isBulkMode ? product.pBulk : product.pIndiv;
+            let name = isBulkMode ? `${product.name} (${product.bulkDesc})` : product.name;
+            let isCustom = false;
+
+            // Check if user selected customization
+            if (isBulkMode && product.customizable) {
+                const customCheck = document.getElementById(`custom-check-${product.id}`);
+                const fileInput = document.getElementById(`upload-area-${product.id}`);
+                
+                if (customCheck && customCheck.checked) {
+                    isCustom = true;
+                    if (fileInput.files.length === 0) {
+                        alert("Please upload your logo file to proceed with customization.");
+                        return; // Stop cart add if they checked the box but didn't upload
+                    }
+                }
+            }
+            
+            cart.push({ 
+                ...product, 
+                cartPrice: price, 
+                cartName: name, 
+                cartId: Date.now(),
+                isCustomized: isCustom 
+            });
+            
+            updateDrawersUI();
+            toggleDrawer('cartDrawer'); // Auto open cart
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            updateDrawersUI();
+        }
+
+        function removeFromWishlist(id) {
+            wishlist = wishlist.filter(item => item.id !== id);
+            resetGrid(); 
+            updateDrawersUI();
+        }
+
+        function updateDrawersUI() {
+            const cartBadge = document.getElementById('cartBadge');
+            const wishBadge = document.getElementById('wishBadge');
+            
+            cartBadge.innerText = cart.length;
+            cartBadge.style.display = cart.length > 0 ? 'flex' : 'none';
+            
+            wishBadge.innerText = wishlist.length;
+            wishBadge.style.display = wishlist.length > 0 ? 'flex' : 'none';
+
+            // Cart
+            const cartContainer = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                cartContainer.innerHTML = `<div class="empty-state">Your cart is currently empty.</div>`;
+                document.getElementById('cartTotal').innerText = '₹0';
+            } else {
+                cartContainer.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <div class="cart-item-icon"><i class="ph-fill ${item.icon}"></i></div>
+                        <div class="cart-item-details">
+                            <div class="cart-item-name">
+                                ${item.brand} - ${item.cartName}
+                                ${item.isCustomized ? '<span class="custom-tag">Custom Logo</span>' : ''}
+                            </div>
+                            <div class="cart-item-price">₹${item.cartPrice.toLocaleString('en-IN')}</div>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${item.cartId})"><i class="ph-bold ph-trash"></i></button>
+                    </div>
+                `).join('');
+                
+                const total = cart.reduce((sum, item) => sum + item.cartPrice, 0);
+                document.getElementById('cartTotal').innerText = `₹${total.toLocaleString('en-IN')}`;
+            }
+
+            // Wishlist
+            const wishContainer = document.getElementById('wishlistItems');
+            if (wishlist.length === 0) {
+                wishContainer.innerHTML = `<div class="empty-state">No items in your wishlist yet.</div>`;
+            } else {
+                wishContainer.innerHTML = wishlist.map(item => `
+                    <div class="cart-item">
+                        <div class="cart-item-icon"><i class="ph-fill ${item.icon}"></i></div>
+                        <div class="cart-item-details">
+                            <div class="cart-item-name">${item.brand} - ${item.name}</div>
+                            <div class="cart-item-price">Retail: ₹${item.pIndiv.toLocaleString('en-IN')}</div>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromWishlist(${item.id});"><i class="ph-bold ph-trash"></i></button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleDrawer(drawerId) {
+            closeAllDrawers();
+            document.getElementById('drawerOverlay').classList.add('active');
+            document.getElementById(drawerId).classList.add('active');
+        }
+
+        function closeAllDrawers() {
+            document.getElementById('drawerOverlay').classList.remove('active');
+            document.querySelectorAll('.drawer').forEach(d => d.classList.remove('active'));
+        }
+
+        function processCheckout() {
+            if(cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            alert(`Wholesale B2B Payment of ₹${cart.reduce((s, i) => s + i.cartPrice, 0).toLocaleString('en-IN')} Processed! Your custom assets have been sent to manufacturing.`);
+            cart = [];
+            updateDrawersUI();
+            closeAllDrawers();
+        }
+
+        function handleEnter(e) { if (e.key === 'Enter') triggerSearch(); }
+        function triggerSearch() {
+            alert("Search system is connected! Typing works, but let's stick to the grid for now.");
+        }
+
+        // Initialize Page
+        resetGrid();
+    </script>
+</body>
+</html>

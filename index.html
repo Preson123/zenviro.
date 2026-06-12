@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zenviro. | Scan. Verify. Decide.</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* --- CSS Variables (Color Palette & Styling) --- */
+        :root {
+            --cream: #F7F4ED;
+            --sand: #E8DCC8;
+            --sand-rgb: 232, 220, 200;
+            --clay: #C9A27E;
+            --earth: #8A6240;
+            --green: #56735D;
+            --green-rgb: 86, 115, 93;
+            --charcoal: #1A1A1A; /* Darkened slightly for a sleeker modern look */
+            --red-alert: #D9534F;
+            
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* --- Global Reset & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- 1. Floating Glass Navbar --- */
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 1150px;
+            background: rgba(247, 244, 237, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius-lg);
+            padding: 12px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        /* --- Modern Gen-Z / App Market Logo --- */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+        
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-text {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            color: var(--charcoal);
+            text-transform: lowercase; /* Gen-Z modern tech aesthetic */
+        }
+
+        .logo-text span.dot {
+            color: var(--clay);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .nav-links a:hover {
+            color: var(--green);
+            opacity: 1;
+            transition: var(--transition);
+        }
+
+        .btn-login {
+            background: var(--charcoal);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 30px; /* Pill shape is very modern app-like */
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-login:hover { background: var(--green); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(86, 115, 93, 0.3); }
+
+        /* --- 2. Hero Section & Animations --- */
+        .hero {
+            padding-top: 180px;
+            padding-bottom: 120px;
+            display: flex;
+            align-items: center;
+            gap: 64px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Moving Background Shapes */
+        .bg-shape {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        
+        .shape-1 {
+            width: 400px; height: 400px;
+            background: var(--clay);
+            top: 10%; right: 5%;
+            animation: drift1 15s ease-in-out infinite alternate;
+        }
+
+        .shape-2 {
+            width: 500px; height: 500px;
+            background: var(--green);
+            bottom: -10%; left: 10%;
+            animation: drift2 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes drift1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-100px, 50px) scale(1.2); }
+        }
+
+        @keyframes drift2 {
+            0% { transform: translate(0, 0) scale(1.1); }
+            100% { transform: translate(150px, -100px) scale(0.9); }
+        }
+
+        .hero-content { flex: 1; z-index: 2; }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1.05;
+            margin-bottom: 24px;
+            letter-spacing: -2px;
+        }
+
+        .hero-title span { color: var(--green); }
+
+        .hero-desc {
+            font-size: 1.25rem;
+            opacity: 0.7;
+            margin-bottom: 40px;
+            max-width: 500px;
+            font-weight: 500;
+        }
+
+        .hero-buttons { display: flex; gap: 16px; }
+
+        .btn-primary, .btn-secondary {
+            display: flex; align-items: center; gap: 8px;
+            padding: 16px 32px; border-radius: 30px;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            border: none; transition: var(--transition);
+        }
+
+        .btn-primary { background: var(--green); color: var(--cream); box-shadow: 0 8px 24px rgba(86, 115, 93, 0.25); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(86, 115, 93, 0.35); }
+
+        .btn-secondary { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(232, 220, 200, 0.8); color: var(--charcoal); }
+        .btn-secondary:hover { background: #fff; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+
+        /* 3D Floating Phone Mockup & Glass Widgets */
+        .hero-visuals {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 600px;
+            z-index: 2;
+        }
+
+        .phone-mockup {
+            width: 280px;
+            height: 580px;
+            background: var(--charcoal);
+            border-radius: 40px;
+            border: 10px solid #1a1a1a;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.3),
+                inset 0 0 0 4px #444;
+            position: relative;
+            overflow: hidden;
+            animation: float 6s ease-in-out infinite;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(1deg); }
+        }
+
+        .phone-notch {
+            position: absolute; top: 0; left: 50%;
+            transform: translateX(-50%); width: 120px; height: 25px;
+            background: #1a1a1a; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;
+            z-index: 10;
+        }
+
+        .phone-screen {
+            flex: 1; background: var(--cream); position: relative;
+            overflow: hidden; padding: 40px 16px 16px;
+            display: flex; flex-direction: column; gap: 16px;
+        }
+
+        /* Animated Scan Beam */
+        .scan-container {
+            width: 100%; height: 220px;
+            background: rgba(var(--sand-rgb), 0.5);
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--clay);
+            position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .scan-beam {
+            position: absolute; top: 0; left: 0; width: 100%; height: 6px;
+            background: var(--green);
+            box-shadow: 0 4px 15px rgba(var(--green-rgb), 0.6);
+            animation: scan 2.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: calc(100% - 6px); opacity: 0; }
+        }
+
+        .scan-target { font-size: 64px; color: var(--earth); opacity: 0.5; }
+
+        .mockup-product {
+            background: #fff; padding: 16px; border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .mockup-product-icon {
+            width: 40px; height: 40px; border-radius: 8px;
+            background: var(--sand); display: flex; align-items: center;
+            justify-content: center; font-size: 20px; color: var(--earth);
+        }
+
+        .mockup-score-bar {
+            height: 6px; background: var(--sand); border-radius: 4px;
+            margin-top: 8px; overflow: hidden; position: relative;
+        }
+
+        .mockup-score-fill {
+            height: 100%; width: 85%; background: var(--green);
+        }
+
+        /* Floating Glass Widgets */
+        .glass-widget {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+            animation: float-widget 7s ease-in-out infinite reverse;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .glass-widget:hover { transform: scale(1.05) !important; border-color: var(--green); }
+
+        @keyframes float-widget {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(15px); }
+        }
+
+        .widget-top-left { top: 50px; left: -60px; }
+        .widget-bottom-right { bottom: 80px; right: -80px; animation-delay: 1s; }
+        .widget-premium { bottom: 200px; left: -100px; animation-delay: 2s; }
+
+        .widget-header { font-size: 0.8rem; font-weight: 700; color: var(--earth); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;}
+        .widget-title { font-weight: 800; color: var(--charcoal); }
+        .widget-sub { font-size: 0.75rem; opacity: 0.7; }
+        
+        .live-dot {
+            width: 8px; height: 8px; background-color: var(--green);
+            border-radius: 50%; animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(var(--green-rgb), 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(var(--green-rgb), 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(var(--green-rgb), 0); }
+        }
+
+        /* --- Mini Preview Window --- */
+        .corner-preview-window {
+            position: fixed;
+            bottom: 110px; /* Adjusted so it doesn't overlap AI FAB */
+            right: 24px;
+            width: 340px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(120%) scale(0.9);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .corner-preview-window.open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .preview-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent;
+        }
+
+        .preview-header h4 { font-size: 0.9rem; color: var(--charcoal); display: flex; align-items: center; gap: 8px; font-weight: 700;}
+        
+        .preview-close {
+            background: var(--sand); border: none; font-size: 16px;
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--charcoal); opacity: 0.8;
+            transition: var(--transition);
+        }
+        
+        .preview-close:hover { opacity: 1; background: var(--red-alert); color: white; }
+
+        .preview-body { padding: 20px; flex: 1; overflow-y: auto; }
+        .preview-product-img { width: 100%; height: 140px; background: var(--cream); border-radius: 12px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: var(--green);}
+        .preview-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+        .preview-cat { font-size: 0.8rem; opacity: 0.6; margin-bottom: 16px; }
+        
+        .score-box { background: rgba(var(--green-rgb), 0.1); padding: 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .score-box strong { color: var(--green); font-size: 1.2rem; }
+
+        .preview-btn { width: 100%; background: var(--charcoal); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+        .preview-btn:hover { background: var(--green); }
+
+
+        /* --- Floating AI Assistant Button --- */
+        .ai-fab-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        .ai-fab {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--green), var(--clay));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 10px 24px rgba(86, 115, 93, 0.4);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            position: relative;
+        }
+
+        .ai-fab:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 14px 32px rgba(86, 115, 93, 0.5);
+        }
+
+        /* Pulse Ring */
+        .ai-fab::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            background: var(--green);
+            z-index: -1;
+            animation: fabPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes fabPing {
+            75%, 100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        /* --- Sections (How it works, Stats, Features, Footer) --- */
+        .how-it-works { padding: 100px 0; text-align: center; }
+        .section-title { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; color: var(--charcoal); margin-bottom: 64px; }
+        .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: left; }
+        .step-card { background: #fff; padding: 40px; border-radius: var(--radius-lg); border: 1px solid rgba(0,0,0,0.05); transition: var(--transition); box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+        .step-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0,0,0,0.06); }
+        .step-num { font-size: 3rem; font-weight: 900; color: rgba(201,162,126,0.3); margin-bottom: 16px; font-family: monospace;}
+        .step-card h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; }
+        .step-card p { opacity: 0.7; font-weight: 500;}
+
+        .stats { background: var(--charcoal); color: var(--cream); padding: 80px 0; margin: 64px 0; border-radius: 40px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; gap: 32px; }
+        .stat-number { font-size: 3.5rem; font-weight: 900; color: var(--clay); margin-bottom: 8px; letter-spacing: -2px;}
+        .stat-number.green { color: var(--green); }
+        .stat-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; opacity: 0.6; font-weight: 700;}
+
+        .features { padding: 80px 0; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .feature-card { background: rgba(247, 244, 237, 0.4); backdrop-filter: blur(10px); padding: 40px; border-radius: var(--radius-lg); border: 1px solid rgba(232, 220, 200, 0.5); transition: var(--transition); }
+        .feature-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.05); transform: translateY(-4px); background: #fff;}
+        .feature-icon { width: 56px; height: 56px; background: var(--cream); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--green); margin-bottom: 24px; transition: var(--transition); }
+        .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-5deg); background: var(--green); color: white;}
+        .feature-card h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 12px; }
+        .feature-card p { opacity: 0.7; font-size: 0.95rem; font-weight: 500;}
+
+        .footer { background-color: #fff; padding: 100px 0 40px; margin-top: 100px; border-top: 1px solid rgba(0,0,0,0.05); }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 64px; }
+        .footer-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .footer-brand p { opacity: 0.6; font-size: 0.95rem; font-weight: 500; max-width: 320px; line-height: 1.6; }
+        .footer-heading { font-size: 1.1rem; font-weight: 800; color: var(--charcoal); margin-bottom: 24px; letter-spacing: -0.5px; }
+        .footer-links-col { display: flex; flex-direction: column; gap: 16px; }
+        .footer-links-col a { color: var(--charcoal); opacity: 0.6; font-weight: 500; transition: var(--transition); font-size: 0.95rem; }
+        .footer-links-col a:hover { opacity: 1; color: var(--green); transform: translateX(4px); }
+        .footer-bottom { border-top: 1px solid rgba(0,0,0,0.05); padding-top: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; opacity: 0.6; font-weight: 500;}
+        .social-links { display: flex; gap: 16px; font-size: 24px; }
+        .social-links a:hover { color: var(--green); }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero { flex-direction: column; text-align: center; padding-top: 140px; }
+            .hero-desc { margin: 0 auto 40px; }
+            .hero-buttons { justify-content: center; }
+            .hero-visuals { margin-top: 40px; }
+            .glass-widget { display: none; }
+            .steps-grid, .features-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .footer-brand { grid-column: span 2; }
+            .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+            .stats { border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="12" fill="#1A1A1A"/>
+                <path d="M12 14H26L14 26H28" stroke="url(#paint0_linear)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="28" cy="14" r="3" fill="#C9A27E"/>
+                <defs>
+                    <linearGradient id="paint0_linear" x1="12" y1="14" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#56735D"/>
+                        <stop offset="1" stop-color="#C9A27E"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <div class="logo-text">zenviro<span class="dot">.</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="scan.html">Scan</a>
+            <a href="hub.html">Product Hub</a>
+            <a href="shopping.html">Shopping</a>
+            <a href="profile.html">Profile</a>
+        </div>
+        <button class="btn-login" onclick="window.location.href='profile.html'">Log in</button>
+    </nav>
+
+    <section class="container hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Scan. Verify. <span>Decide.</span></h1>
+            <p class="hero-desc">Know exactly what you're buying before it reaches your cart. zenviro. instantly decodes sustainability, ingredients, and company impact.</p>
+            <div class="hero-buttons">
+                <a href="scan.html" class="btn-primary">
+                    <i class="ph-bold ph-camera"></i> Scan Now
+                </a>
+                <button class="btn-secondary" onclick="openPreview('Explore Database', 'ph-magnifying-glass')">
+                    <i class="ph-bold ph-magnifying-glass"></i> Explore Database
+                </button>
+            </div>
+        </div>
+        
+        <div class="hero-visuals">
+            <div class="phone-mockup">
+                <div class="phone-notch"></div>
+                <div class="phone-screen">
+                    <div class="scan-container">
+                        <i class="ph-light ph-barcode scan-target"></i>
+                        <div class="scan-beam"></div>
+                    </div>
+                    
+                    <div style="font-weight: 800; font-size: 0.9rem; margin-top: 8px;">Recent Scans</div>
+                    
+                    <div class="mockup-product">
+                        <div class="mockup-product-icon"><i class="ph-fill ph-drop"></i></div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 800; font-size: 0.8rem;">Oatly Barista</div>
+                            <div class="mockup-score-bar"><div class="mockup-score-fill" style="width: 92%;"></div></div>
+                        </div>
+                    </div>
+                    <div class="mockup-product">
+                        <div class="mockup-product-icon"><i class="ph-fill ph-t-shirt"></i></div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 800; font-size: 0.8rem;">Everlane Tee</div>
+                            <div class="mockup-score-bar"><div class="mockup-score-fill" style="width: 85%; background: var(--clay);"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-widget widget-top-left" onclick="openPreview('Eco-Friendly Cleaner', 'ph-sparkle')">
+                <div class="widget-header">
+                    <div class="live-dot"></div> Live Match
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="background: var(--sand); padding: 10px; border-radius: 8px;"><i class="ph-fill ph-sparkle" style="font-size: 20px; color: var(--earth);"></i></div>
+                    <div>
+                        <div class="widget-title">Method Cleaner</div>
+                        <div class="widget-sub">Eco Score: 88/100 <i class="ph-bold ph-arrow-up-right" style="color: var(--green);"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-widget widget-premium" onclick="openPreview('Premium Bamboo Toothbrush', 'ph-plant')">
+                <div class="widget-header" style="color: var(--clay);">
+                    <i class="ph-fill ph-star"></i> Featured Premium
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="background: var(--charcoal); padding: 10px; border-radius: 8px;"><i class="ph-fill ph-plant" style="font-size: 20px; color: var(--cream);"></i></div>
+                    <div>
+                        <div class="widget-title">Bamboo Brush</div>
+                        <div class="widget-sub">100% Biodegradable</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-widget widget-bottom-right" onclick="openPreview('Organic Cotton Bag', 'ph-tote')">
+                <div class="widget-header">
+                    <i class="ph-bold ph-trend-up"></i> Trending Now
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="background: var(--cream); padding: 10px; border-radius: 8px;"><i class="ph-fill ph-tote" style="font-size: 20px; color: var(--green);"></i></div>
+                    <div>
+                        <div class="widget-title">Organic Tote</div>
+                        <div class="widget-sub">Scanned 2k+ times today</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="corner-preview-window" id="cornerPreview">
+        <div class="preview-header">
+            <h4><i class="ph-bold ph-app-window"></i> Quick View</h4>
+            <button class="preview-close" onclick="closePreview()"><i class="ph-bold ph-x"></i></button>
+        </div>
+        <div class="preview-body">
+            <div class="preview-product-img" id="previewIcon">
+                <i class="ph-light ph-package"></i>
+            </div>
+            <div class="preview-title" id="previewTitle">Product Details</div>
+            <div class="preview-cat" id="previewCat">General Category</div>
+            
+            <div class="score-box">
+                <span style="font-weight: 600;">Sustainability Score</span>
+                <strong>92/100</strong>
+            </div>
+            
+            <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; line-height: 1.6; font-weight: 500;">
+                Detailed analysis of ingredients, ethical sourcing, and environmental footprint generated via zenviro. AI.
+            </p>
+            
+            <button class="preview-btn" onclick="window.location.href='hub.html'">View Full Profile</button>
+        </div>
+    </div>
+
+    <section class="container how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <h3>Scan Product</h3>
+                <p>Use your camera or upload a barcode/QR code instantly to pull up the product profile.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <h3>Get Analysis</h3>
+                <p>Our AI decodes sustainability metrics, packaging details, and brand ethics in seconds.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <h3>Make Better Decisions</h3>
+                <p>Discover healthier, more sustainable alternatives instantly on the spot.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="container stats-grid" id="stats-section">
+            <div>
+                <div class="stat-number" data-target="1200000">0</div>
+                <div class="stat-label">Products Scanned</div>
+            </div>
+            <div>
+                <div class="stat-number green" data-target="850000">0</div>
+                <div class="stat-label">In Database</div>
+            </div>
+            <div>
+                <div class="stat-number" data-target="45000">0</div>
+                <div class="stat-label">Requests Resolved</div>
+            </div>
+            <div>
+                <div class="stat-number green" data-target="120000">0</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container features">
+        <h2 class="section-title" style="text-align: center;">Platform Intelligence</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ph-fill ph-lightning"></i></div>
+                <h3>Smart Scanner</h3>
+                <p>Lightning-fast barcode, QR, and image recognition technology.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ph-fill ph-chart-bar"></i></div>
+                <h3>Product Insights</h3>
+                <p>Deep dive into environmental impact and exact material scores.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ph-fill ph-shield-check"></i></div>
+                <h3>Alternative Engine</h3>
+                <p>Automatically suggests better products based on your scans.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ph-fill ph-users"></i></div>
+                <h3>Community Reviews</h3>
+                <p>Read authentic experiences from a network of conscious consumers.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ph-fill ph-leaf"></i></div>
+                <h3>Personal Dashboard</h3>
+                <p>Track your scanning history and monitor your environmental footprint.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="ph-fill ph-stack"></i></div>
+                <h3>Bulk Analysis</h3>
+                <p>Upload lists and analyze multiple products simultaneously.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="12" fill="#1A1A1A"/>
+                            <path d="M12 14H26L14 26H28" stroke="url(#paint1_linear)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="28" cy="14" r="3" fill="#C9A27E"/>
+                            <defs>
+                                <linearGradient id="paint1_linear" x1="12" y1="14" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#56735D"/>
+                                    <stop offset="1" stop-color="#C9A27E"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="logo-text">zenviro<span class="dot">.</span></div>
+                    </div>
+                    <p>Building the world's most intelligent product database to help conscious consumers scan, verify, and decide with confidence.</p>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Product</h4>
+                    <div class="footer-links-col">
+                        <a href="scan.html">Smart Scanner</a>
+                        <a href="hub.html">Product Database</a>
+                        <a href="shopping.html">Alternatives</a>
+                        <a href="#">Browser Extension</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Company</h4>
+                    <div class="footer-links-col">
+                        <a href="#">About Us</a>
+                        <a href="#">Careers</a>
+                        <a href="#">Brand Dashboard</a>
+                        <a href="#">Press Kit</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Support</h4>
+                    <div class="footer-links-col">
+                        <a href="#">Help Center</a>
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Data Ethics</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>&copy; 2026 zenviro. Inc. All rights reserved.</div>
+                <div class="social-links">
+                    <a href="#"><i class="ph-fill ph-twitter-logo"></i></a>
+                    <a href="#"><i class="ph-fill ph-instagram-logo"></i></a>
+                    <a href="#"><i class="ph-fill ph-linkedin-logo"></i></a>
+                    <a href="#"><i class="ph-fill ph-github-logo"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="ai-fab-container">
+        <div class="ai-fab" id="ai-chat-trigger" title="Ask AI Assistant">
+            <i class="ph-fill ph-sparkle"></i>
+        </div>
+    </div>
+
+    <script>
+        // --- Counter Animation Script ---
+        const counters = document.querySelectorAll('.stat-number');
+        const statsSection = document.getElementById('stats-section');
+        let animated = false;
+
+        const formatNumber = (num) => {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M+';
+            if (num >= 1000) return (num / 1000).toFixed(0) + 'K';
+            return num;
+        };
+
+        const animateCounters = () => {
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2000; 
+                const increment = target / (duration / 16); 
+                
+                let current = 0;
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.innerText = formatNumber(Math.ceil(current));
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = formatNumber(target);
+                    }
+                };
+                updateCounter();
+            });
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !animated) {
+                animateCounters();
+                animated = true;
+            }
+        }, { threshold: 0.5 });
+
+        if (statsSection) {
+            observer.observe(statsSection);
+        }
+
+        // --- Mini Preview Window Script ---
+        const previewWindow = document.getElementById('cornerPreview');
+        const previewTitle = document.getElementById('previewTitle');
+        const previewIcon = document.getElementById('previewIcon');
+        
+        function openPreview(title, iconClass) {
+            previewTitle.innerText = title;
+            previewIcon.innerHTML = `<i class="ph-light ${iconClass}"></i>`;
+            previewWindow.classList.add('open');
+        }
+
+        function closePreview() {
+            previewWindow.classList.remove('open');
+        }
+
+        // --- AI FAB Logic ---
+        document.getElementById('ai-chat-trigger').addEventListener('click', () => {
+            console.log('AI Chat Interface triggered.');
+            alert('AI Assistant opened! (Link this action to your actual chat window)');
+        });
+    </script>
+</body>
+</html>
